@@ -1,11 +1,53 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useMonitoring } from '@/hooks/useMonitoring';
+import { DynamicBackground } from '@/components/DynamicBackground';
+import { TopNavigation } from '@/components/TopNavigation';
+import { FilterSidebar } from '@/components/FilterSidebar';
+import { MainContent } from '@/components/MainContent';
+import { Footer } from '@/components/Footer';
 
 const Index = () => {
+  const {
+    activeAspect,
+    filters,
+    sidebarOpen,
+    handleAspectChange,
+    handleFilterChange,
+    toggleSidebar,
+    getThemeClass,
+  } = useMonitoring();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+    <div className={`min-h-screen flex flex-col ${getThemeClass()} theme-transition`}>
+      {/* Dynamic Background */}
+      <DynamicBackground activeAspect={activeAspect} />
+
+      {/* Top Navigation */}
+      <TopNavigation
+        activeAspect={activeAspect}
+        onAspectChange={handleAspectChange}
+      />
+
+      {/* Main Layout */}
+      <div className="flex-1 flex relative">
+        {/* Filter Sidebar */}
+        <FilterSidebar
+          filters={filters}
+          onFilterChange={handleFilterChange}
+          isOpen={sidebarOpen}
+          onToggle={toggleSidebar}
+        />
+
+        {/* Main Content */}
+        <MainContent
+          activeAspect={activeAspect}
+          filters={filters}
+          sidebarOpen={sidebarOpen}
+        />
+      </div>
+
+      {/* Footer */}
+      <div className={`transition-all duration-300 ${sidebarOpen ? 'ml-72' : 'ml-0'}`}>
+        <Footer />
       </div>
     </div>
   );
