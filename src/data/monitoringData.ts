@@ -50,8 +50,10 @@ export const monitoringData: Record<MonitoringAspect, MonitoringData> = {
       },
     ],
   },
-  glacier: {
-    aspect: 'glacier',
+
+  // ✅ FIXED (glacier → glaciers)
+  glaciers: {
+    aspect: 'glaciers',
     title: 'Glacier Monitoring',
     description: 'Continuous surveillance of polar ice caps and mountain glaciers to track climate impact.',
     icon: 'mountain-snow',
@@ -99,6 +101,7 @@ export const monitoringData: Record<MonitoringAspect, MonitoringData> = {
       },
     ],
   },
+
   ozone: {
     aspect: 'ozone',
     title: 'Ozone Layer Monitoring',
@@ -159,7 +162,7 @@ export const chartData = {
     { year: '2023', value: 4.3 },
     { year: '2024', value: 4.1 },
   ],
-  glacier: [
+  glaciers: [
     { year: '2019', value: 220 },
     { year: '2020', value: 235 },
     { year: '2021', value: 248 },

@@ -9,7 +9,7 @@ interface TopNavigationProps {
 
 const navItems: { aspect: MonitoringAspect; label: string; icon: React.ElementType }[] = [
   { aspect: 'deforestation', label: 'Deforestation', icon: Trees },
-  { aspect: 'glacier', label: 'Glaciers', icon: Mountain },
+  { aspect: 'glaciers', label: 'Glaciers', icon: Mountain }, // ✅ FIXED
   { aspect: 'ozone', label: 'Ozone Layer', icon: Globe },
 ];
 
@@ -19,6 +19,7 @@ export function TopNavigation({ activeAspect, onAspectChange }: TopNavigationPro
       <div className="glass-card rounded-none border-x-0 border-t-0">
         <div className="container mx-auto px-4 lg:px-6">
           <div className="flex h-16 items-center justify-between">
+            
             {/* Logo */}
             <div className="flex items-center gap-3">
               <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary/20">
@@ -57,6 +58,7 @@ export function TopNavigation({ activeAspect, onAspectChange }: TopNavigationPro
                 <User className="w-5 h-5" />
               </Button>
             </div>
+
           </div>
         </div>
       </div>

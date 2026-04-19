@@ -1,109 +1,134 @@
-import { Map, Layers, ZoomIn, ZoomOut, Maximize2, RefreshCw } from 'lucide-react';
+import { Map } from 'lucide-react';
 import { MonitoringAspect } from '@/types/monitoring';
 import { Button } from '@/components/ui/button';
-import bgDeforestation from '@/assets/bg-deforestation.jpg';
-import bgGlacier from '@/assets/bg-glacier.jpg';
-import bgOzone from '@/assets/bg-ozone.jpg';
+import { useState } from "react";
+import { MapContainer, TileLayer, useMapEvents } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
 
 interface SatelliteMapProps {
   aspect: MonitoringAspect;
+  setSelectedRegion: (region: string) => void;
 }
 
-const mapImages: Record<MonitoringAspect, string> = {
-  deforestation: bgDeforestation,
-  glacier: bgGlacier,
-  ozone: bgOzone,
-};
+export function SatelliteMap({ setSelectedRegion }: SatelliteMapProps) {
 
-const mapLabels: Record<MonitoringAspect, { title: string; coordinates: string }> = {
-  deforestation: { title: 'Amazon Basin Overview', coordinates: '-3.4653° S, 62.2159° W' },
-  glacier: { title: 'Thwaites Glacier Region', coordinates: '-75.5° S, 106.75° W' },
-  ozone: { title: 'Antarctic Polar View', coordinates: '-90° S, 0° E' },
-};
+  const [showMap, setShowMap] = useState(false);
 
-export function SatelliteMap({ aspect }: SatelliteMapProps) {
-  const config = mapLabels[aspect];
+  const [satelliteImage, setSatelliteImage] = useState<string | null>(null);
+  const [preImage, setPreImage] = useState<string | null>(null);
+  const [maskImage, setMaskImage] = useState<string | null>(null);
+
+  const [lat, setLat] = useState<number | null>(null);
+  const [lon, setLon] = useState<number | null>(null);
+
+  const [forest, setForest] = useState<number | null>(null);
+  const [deforest, setDeforest] = useState<number | null>(null);
+
+  function LocationSelector({ onSelect }: any) {
+    useMapEvents({
+      click(e) {
+        const { lat, lng } = e.latlng;
+        onSelect(lat, lng);
+      },
+    });
+    return null;
+  }
+
+  function sendToBackend(lat: number, lon: number) {
+    fetch("http://127.0.0.1:5001/predict", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ lat, lon }),
+    })
+      .then(res => res.json())
+      .then(data => {
+        setSatelliteImage(`data:image/png;base64,${data.image}`);
+        setPreImage(`data:image/png;base64,${data.preprocessed}`);
+        setMaskImage(`data:image/png;base64,${data.mask}`);
+
+        setForest(data.deforestation);
+        setDeforest(data.forest);
+      });
+  }
 
   return (
-    <div className="glow-card overflow-hidden animate-fade-in" style={{ animationDelay: '0.05s' }}>
-      {/* Map Header */}
-      <div className="p-4 border-b border-border/50 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Map className="w-5 h-5 text-primary" />
-          <div>
-            <h3 className="font-display font-semibold text-sm">{config.title}</h3>
-            <p className="text-xs text-muted-foreground">{config.coordinates}</p>
-          </div>
+    <div className="grid grid-cols-3 gap-6">
+
+      {/* LEFT COLUMN */}
+      <div className="flex flex-col gap-6">
+
+        {/* SELECT LOCATION */}
+        <div className="bg-black/40 backdrop-blur-lg rounded-2xl p-5 shadow-lg border border-white/10">
+          <h3 className="text-lg font-semibold mb-3">Select Location</h3>
+
+          {showMap ? (
+            <MapContainer center={[28.6, 77.2]} zoom={5} style={{ height: "250px" }}>
+              <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+
+              <LocationSelector
+                onSelect={(lat: number, lon: number) => {
+                  setShowMap(false);
+                  setLat(lat);
+                  setLon(lon);
+
+                  fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`)
+                    .then(res => res.json())
+                    .then(data => {
+                      const region =
+                        data.address.state ||
+                        data.address.city ||
+                        data.address.town ||
+                        data.address.village ||
+                        data.address.country ||
+                        `Lat ${lat.toFixed(2)}, Lon ${lon.toFixed(2)}`;
+
+                      setSelectedRegion(region);
+                    });
+
+                  sendToBackend(lat, lon);
+                }}
+              />
+            </MapContainer>
+          ) : (
+            <Button className="w-full" onClick={() => setShowMap(true)}>
+              Select Region
+            </Button>
+          )}
         </div>
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="h-8 w-8">
-            <Layers className="w-4 h-4" />
-          </Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8">
-            <RefreshCw className="w-4 h-4" />
-          </Button>
+
+        {/* RESULT */}
+        <div className="bg-black/40 backdrop-blur-lg rounded-2xl p-5 shadow-lg border border-white/10">
+          <h3 className="font-semibold mb-2">Result</h3>
+          <p>🌲 Forest: {forest?.toFixed(2)}%</p>
+          <p>🔥 Deforestation: {deforest?.toFixed(2)}%</p>
         </div>
+
+        {/* HISTORICAL TREND (placeholder) */}
+        <div className="bg-black/40 backdrop-blur-lg rounded-2xl p-5 shadow-lg border border-white/10 h-48 flex items-center justify-center">
+          <h3 className="font-semibold">Historical Trend</h3>
+        </div>
+
       </div>
-      
-      {/* Map View */}
-      <div className="relative h-80 overflow-hidden">
-        <img
-          src={mapImages[aspect]}
-          alt={`Satellite view of ${aspect} monitoring area`}
-          className="w-full h-full object-cover transition-all duration-700"
-        />
-        
-        {/* Overlay grid */}
-        <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent" />
-        
-        {/* Markers */}
-        <div className="absolute inset-0 pointer-events-none">
-          {[...Array(3)].map((_, i) => (
-            <div
-              key={i}
-              className="absolute w-4 h-4 rounded-full border-2 border-primary bg-primary/30 animate-pulse"
-              style={{
-                left: `${30 + i * 25}%`,
-                top: `${40 + (i % 2) * 20}%`,
-              }}
-            >
-              <div className="absolute inset-0 rounded-full bg-primary/50 animate-ping" />
-            </div>
-          ))}
+
+      {/* RIGHT COLUMN */}
+      <div className="col-span-2 flex flex-col gap-6">
+
+        {/* SENTINEL IMAGE */}
+        <div className="bg-black/40 backdrop-blur-lg rounded-2xl p-5 shadow-lg border border-white/10">
+          <h3 className="font-semibold mb-2">Sentinel Image</h3>
+          {satelliteImage && <img className="rounded-xl" src={satelliteImage} />}
         </div>
-        
-        {/* Map Controls */}
-        <div className="absolute right-3 bottom-3 flex flex-col gap-1">
-          <Button variant="secondary" size="icon" className="h-8 w-8 bg-background/80 backdrop-blur-sm">
-            <ZoomIn className="w-4 h-4" />
-          </Button>
-          <Button variant="secondary" size="icon" className="h-8 w-8 bg-background/80 backdrop-blur-sm">
-            <ZoomOut className="w-4 h-4" />
-          </Button>
-          <Button variant="secondary" size="icon" className="h-8 w-8 bg-background/80 backdrop-blur-sm">
-            <Maximize2 className="w-4 h-4" />
-          </Button>
+
+        {/* MASK */}
+        <div className="bg-black/40 backdrop-blur-lg rounded-2xl p-5 shadow-lg border border-white/10">
+          <h3 className="font-semibold mb-2">Mask</h3>
+          {maskImage && <img className="rounded-xl" src={maskImage} />}
         </div>
-        
-        {/* Scale bar */}
-        <div className="absolute left-3 bottom-3 bg-background/80 backdrop-blur-sm rounded px-2 py-1">
-          <div className="flex items-center gap-2">
-            <div className="w-16 h-1 bg-foreground/50 rounded" />
-            <span className="text-xs text-muted-foreground">50 km</span>
-          </div>
-        </div>
+
       </div>
-      
-      {/* Before/After Toggle */}
-      <div className="p-3 border-t border-border/50 flex items-center justify-center gap-4">
-        <Button variant="secondary" size="sm" className="text-xs">
-          Before (2020)
-        </Button>
-        <div className="w-px h-4 bg-border" />
-        <Button variant="secondary" size="sm" className="text-xs bg-primary/20 text-primary">
-          After (2024)
-        </Button>
-      </div>
+
     </div>
   );
 }
