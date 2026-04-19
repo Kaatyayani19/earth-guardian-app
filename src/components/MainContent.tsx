@@ -12,7 +12,8 @@ interface MainContentProps {
 }
 
 export function MainContent({ activeAspect, sidebarOpen }: MainContentProps) {
-  const data = monitoringData[activeAspect];
+
+  const data = monitoringData[activeAspect] || monitoringData.deforestation;
 
   const [selectedRegion, setSelectedRegion] = useState("Global");
 
@@ -22,47 +23,70 @@ export function MainContent({ activeAspect, sidebarOpen }: MainContentProps) {
         sidebarOpen ? 'ml-72' : 'ml-0'
       }`}
     >
-      <div className="container mx-auto px-4 lg:px-6 py-6">
-        
-        {/* HEADER */}
-        <div className="mb-8 animate-fade-in">
-          <h1 className="text-3xl md:text-4xl font-display font-bold mb-2 gradient-text">
-            {data.title}
-          </h1>
 
-          <p className="text-muted-foreground max-w-2xl">
-            {data.description}
-          </p>
+      {/* 🌲 BACKGROUND */}
+      <div
+        className="min-h-screen bg-cover bg-center bg-no-repeat relative"
+        style={
+          activeAspect === "deforestation"
+            ? {
+                backgroundImage: `url(${new URL('../assets/bg-forest.jpg', import.meta.url).href})`,
+              }
+            : {}
+        }
+      >
 
-          <p className="text-sm text-green-400 mt-2">
-            📍 Selected Region: {selectedRegion}
-          </p>
-        </div>
+        {/* ✅ LIGHT OVERLAY (no blur) */}
+        {activeAspect === "deforestation" && (
+          <div className="absolute inset-0 bg-black/10"></div>
+        )}
 
-        {/* MAIN CONTENT */}
-        <div className="space-y-6">
+        {/* CONTENT */}
+        <div className="relative z-10 container mx-auto px-4 lg:px-6 py-6">
           
-          {activeAspect === "deforestation" && (
-            <>
-              <SatelliteMap 
-                aspect={activeAspect} 
-                setSelectedRegion={setSelectedRegion}
-              />
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold mb-2">
+              {data.title}
+            </h1>
+
+            <p className="text-muted-foreground">
+              {data.description}
+            </p>
+
+            <p className="text-sm text-green-400 mt-2">
+              📍 Selected Region: {selectedRegion}
+            </p>
+          </div>
+
+          <div className="space-y-6">
+            
+            {/* 🌲 DEFORESTATION */}
+            {activeAspect === "deforestation" && (
+              <>
+                <SatelliteMap 
+                  aspect={activeAspect} 
+                  setSelectedRegion={setSelectedRegion}
+                />
+                <DataChart aspect={activeAspect} />
+              </>
+            )}
+
+            {/* ❄️ GLACIER */}
+            {activeAspect === "glacier" && (
+              <GlacierDashboard />
+            )}
+
+            {/* 🌍 OZONE */}
+            {activeAspect === "ozone" && (
               <DataChart aspect={activeAspect} />
-            </>
-          )}
+            )}
 
-          {activeAspect === "glaciers" && (
-            <GlacierDashboard />
-          )}
-
-          {activeAspect === "ozone" && (
-            <DataChart aspect={activeAspect} />
-          )}
+          </div>
 
         </div>
 
       </div>
+
     </main>
   );
 }

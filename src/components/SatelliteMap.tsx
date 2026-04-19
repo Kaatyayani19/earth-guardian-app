@@ -56,17 +56,15 @@ export function SatelliteMap({ setSelectedRegion }: SatelliteMapProps) {
   return (
     <div className="grid grid-cols-3 gap-6">
 
-      {/* LEFT COLUMN */}
+      {/* LEFT */}
       <div className="flex flex-col gap-6">
 
-        {/* SELECT LOCATION */}
-        <div className="bg-black/40 backdrop-blur-lg rounded-2xl p-5 shadow-lg border border-white/10">
-          <h3 className="text-lg font-semibold mb-3">Select Location</h3>
+        <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/20">
+          <h3 className="text-lg font-semibold mb-3 text-white">Select Location</h3>
 
           {showMap ? (
             <MapContainer center={[28.6, 77.2]} zoom={5} style={{ height: "250px" }}>
               <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-
               <LocationSelector
                 onSelect={(lat: number, lon: number) => {
                   setShowMap(false);
@@ -79,10 +77,7 @@ export function SatelliteMap({ setSelectedRegion }: SatelliteMapProps) {
                       const region =
                         data.address.state ||
                         data.address.city ||
-                        data.address.town ||
-                        data.address.village ||
-                        data.address.country ||
-                        `Lat ${lat.toFixed(2)}, Lon ${lon.toFixed(2)}`;
+                        data.address.country;
 
                       setSelectedRegion(region);
                     });
@@ -98,31 +93,27 @@ export function SatelliteMap({ setSelectedRegion }: SatelliteMapProps) {
           )}
         </div>
 
-        {/* RESULT */}
-        <div className="bg-black/40 backdrop-blur-lg rounded-2xl p-5 shadow-lg border border-white/10">
+        <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/20 text-white">
           <h3 className="font-semibold mb-2">Result</h3>
           <p>🌲 Forest: {forest?.toFixed(2)}%</p>
           <p>🔥 Deforestation: {deforest?.toFixed(2)}%</p>
         </div>
 
-        {/* HISTORICAL TREND (placeholder) */}
-        <div className="bg-black/40 backdrop-blur-lg rounded-2xl p-5 shadow-lg border border-white/10 h-48 flex items-center justify-center">
+        <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/20 h-48 flex items-center justify-center text-white">
           <h3 className="font-semibold">Historical Trend</h3>
         </div>
 
       </div>
 
-      {/* RIGHT COLUMN */}
+      {/* RIGHT */}
       <div className="col-span-2 flex flex-col gap-6">
 
-        {/* SENTINEL IMAGE */}
-        <div className="bg-black/40 backdrop-blur-lg rounded-2xl p-5 shadow-lg border border-white/10">
+        <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/20 text-white">
           <h3 className="font-semibold mb-2">Sentinel Image</h3>
           {satelliteImage && <img className="rounded-xl" src={satelliteImage} />}
         </div>
 
-        {/* MASK */}
-        <div className="bg-black/40 backdrop-blur-lg rounded-2xl p-5 shadow-lg border border-white/10">
+        <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/20 text-white">
           <h3 className="font-semibold mb-2">Mask</h3>
           {maskImage && <img className="rounded-xl" src={maskImage} />}
         </div>

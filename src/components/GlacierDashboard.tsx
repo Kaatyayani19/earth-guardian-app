@@ -1,96 +1,119 @@
+import { useMemo, useState } from "react";
+
+import { Header } from "./glacier/Header";
+import { InputPanel } from "./glacier/InputPanel";
+import { PredictionCard } from "./glacier/PredictionCard";
+import { ImpactSimulator } from "./glacier/ImpactSimulator";
+import { Charts } from "./glacier/Charts";
+import { StatusAndInsights } from "./glacier/StatusAndInsights";
+
 export function GlacierDashboard() {
-    return (
-      <div className="space-y-8">
-  
-        {/* HEADER CARD */}
-        <div className="bg-gradient-to-r from-blue-200/40 to-cyan-200/40 backdrop-blur-lg rounded-3xl p-6 flex items-center justify-between border border-white/20">
-          <div className="flex items-center gap-4">
-            <div className="bg-cyan-500/20 p-3 rounded-xl">
-              ❄️
-            </div>
-            <div>
-              <h2 className="text-2xl font-bold">
-                AI Glacier Monitoring & Prediction System
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Real-time Climate Analysis and Glacier Risk Prediction
-              </p>
-            </div>
+
+  const [env, setEnv] = useState({
+    temperature: 2,
+    precipitation: 120,
+    elevation: 4200,
+    humidity: 55,
+    year: 2025,
+  });
+
+  const [habits, setHabits] = useState({
+    carlessDays: 5,
+    electricitySaved: 80,
+    treesPlanted: 10,
+  });
+
+  const predictMelt = (e: any) => {
+    const tempEffect = Math.max(0, e.temperature + 5) * 1.4;
+    const precipEffect = -e.precipitation * 0.02;
+    const elevEffect = -(e.elevation / 8000) * 12;
+    const humidityEffect = -(e.humidity / 100) * 3;
+    const yearEffect = (e.year - 2020) * 0.15;
+    return Math.max(0, 12 + tempEffect + precipEffect + elevEffect + humidityEffect + yearEffect);
+  };
+
+  const baselineMelt = useMemo(() => predictMelt(env), [env]);
+
+  const co2Reduction =
+    habits.carlessDays * 4.6 +
+    habits.electricitySaved * 0.4 +
+    habits.treesPlanted * 21;
+
+  const tempChange = -(co2Reduction / 5000);
+
+  const adjustedEnv = { ...env, temperature: env.temperature + tempChange };
+
+  const newMelt = useMemo(() => predictMelt(adjustedEnv), [adjustedEnv]);
+
+  const improvementPct =
+    baselineMelt > 0
+      ? Math.max(0, ((baselineMelt - newMelt) / baselineMelt) * 100)
+      : 0;
+
+  const riskScore = Math.min(100, (newMelt / 40) * 100);
+
+  const riskLevel =
+    riskScore < 33 ? "Low" : riskScore < 66 ? "Medium" : "High";
+
+  const status =
+    riskScore < 33 ? "Stable" : riskScore < 66 ? "Warning" : "Critical";
+
+  const insights = [
+    "Temperature increase has the highest impact on glacier melting.",
+    improvementPct > 5
+      ? `Your habit changes reduce melting by ${improvementPct.toFixed(1)}%`
+      : "Adjust habits to reduce melting",
+  ];
+
+  return (
+    <div
+      className="min-h-screen bg-cover bg-center bg-no-repeat relative"
+      style={{
+        backgroundImage: `url(${new URL('../assets/bg-glacier.jpg', import.meta.url).href})`,
+      }}
+    >
+      {/* LIGHT OVERLAY (image clear rahegi) */}
+      <div className="absolute inset-0 bg-black/20"></div>
+
+      {/* CONTENT */}
+      <div className="relative z-10 space-y-6 p-6">
+
+        <Header />
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+          <div className="lg:col-span-3">
+            <InputPanel values={env} onChange={setEnv} />
           </div>
-  
-          <div className="bg-green-400/20 text-green-500 px-4 py-1 rounded-full text-sm">
-            ● SYSTEM ACTIVE
+
+          <div className="lg:col-span-5">
+            <PredictionCard
+              meltRate={newMelt}
+              riskLevel={riskLevel}
+              riskScore={riskScore}
+              delta={newMelt - baselineMelt}
+            />
           </div>
+
+          <div className="lg:col-span-4">
+            <ImpactSimulator
+              values={habits}
+              onChange={setHabits}
+              baselineMelt={baselineMelt}
+              newMelt={newMelt}
+              co2Reduction={co2Reduction}
+              tempChange={tempChange}
+              improvementPct={improvementPct}
+            />
+          </div>
+
         </div>
-  
-        {/* TOP GRID */}
-        <div className="grid grid-cols-3 gap-6">
-  
-          <div className="bg-white/10 backdrop-blur-xl rounded-3xl p-5 border border-white/20">
-            <h3 className="font-semibold mb-4">Environmental Inputs</h3>
-            <div className="space-y-4 text-sm">
-              <p>🌡️ Temperature: 2°C</p>
-              <p>🌧️ Precipitation: 130 mm</p>
-              <p>⛰️ Elevation: 5900 m</p>
-              <p>💧 Humidity: 55%</p>
-              <p>📅 Year: 2025</p>
-            </div>
-          </div>
-  
-          <div className="bg-white/10 backdrop-blur-xl rounded-3xl p-6 border border-white/20 text-center">
-            <h3 className="font-semibold mb-3">Prediction Output</h3>
-  
-            <h1 className="text-5xl font-bold my-4 text-cyan-400">
-              8.8 <span className="text-lg">cm/yr</span>
-            </h1>
-  
-            <p className="text-green-400 text-sm">
-              ↓ -0.6 cm/yr vs baseline
-            </p>
-  
-            <div className="mt-6 text-left text-sm">
-              <p className="mb-1">Risk Index</p>
-              <div className="w-full h-2 bg-white/20 rounded-full">
-                <div className="w-1/4 h-2 bg-green-400 rounded-full"></div>
-              </div>
-              <p className="text-right text-xs mt-1">22/100</p>
-            </div>
-          </div>
-  
-          <div className="bg-white/10 backdrop-blur-xl rounded-3xl p-5 border border-white/20">
-            <h3 className="font-semibold mb-4">Your Impact on Glacier</h3>
-  
-            <div className="space-y-3 text-sm">
-              <p>🚗 Days without car: 14</p>
-              <p>⚡ Electricity saved: 379 kWh</p>
-              <p>🌲 Trees planted: 100</p>
-            </div>
-          </div>
-  
-        </div>
-  
-        {/* MIDDLE */}
-        <div className="grid grid-cols-3 gap-6">
-  
-          <div className="bg-white/10 backdrop-blur-xl rounded-3xl p-5 border border-white/20">
-            <h3 className="font-semibold mb-3">Glacier Status</h3>
-            <h2 className="text-2xl text-green-400 font-bold">Stable</h2>
-          </div>
-  
-          <div className="col-span-2 bg-white/10 backdrop-blur-xl rounded-3xl p-5 border border-white/20">
-            <h3 className="font-semibold mb-3">Smart Insights</h3>
-            <div className="space-y-3 text-sm">
-              <div className="bg-white/10 p-3 rounded-xl">
-                Temperature increase has highest impact (~42%).
-              </div>
-              <div className="bg-white/10 p-3 rounded-xl">
-                Your actions reduce melting by 6.9%.
-              </div>
-            </div>
-          </div>
-  
-        </div>
-  
+
+        <StatusAndInsights status={status} insights={insights} />
+
+        <Charts />
+
       </div>
-    );
-  }
+    </div>
+  );
+}

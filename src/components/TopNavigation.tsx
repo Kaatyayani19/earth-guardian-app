@@ -9,7 +9,7 @@ interface TopNavigationProps {
 
 const navItems: { aspect: MonitoringAspect; label: string; icon: React.ElementType }[] = [
   { aspect: 'deforestation', label: 'Deforestation', icon: Trees },
-  { aspect: 'glaciers', label: 'Glaciers', icon: Mountain }, // ✅ FIXED
+  { aspect: 'glacier', label: 'Glaciers', icon: Mountain }, // ✅ FIXED HERE
   { aspect: 'ozone', label: 'Ozone Layer', icon: Globe },
 ];
 
