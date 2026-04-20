@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Header } from "./glacier/Header";
 import { InputPanel } from "./glacier/InputPanel";
@@ -23,16 +23,75 @@ export function GlacierDashboard() {
     treesPlanted: 10,
   });
 
-  const predictMelt = (e: any) => {
-    const tempEffect = Math.max(0, e.temperature + 5) * 1.4;
-    const precipEffect = -e.precipitation * 0.02;
-    const elevEffect = -(e.elevation / 8000) * 12;
-    const humidityEffect = -(e.humidity / 100) * 3;
-    const yearEffect = (e.year - 2020) * 0.15;
-    return Math.max(0, 12 + tempEffect + precipEffect + elevEffect + humidityEffect + yearEffect);
+  const [region, setRegion] = useState("ALA");
+  const [prediction, setPrediction] = useState<number>(0);
+  const [newPrediction, setNewPrediction] = useState<number>(0);
+
+  // =========================
+  // API CALLS (WITH DEBUG)
+  // =========================
+  const fetchPrediction = async () => {
+    const res = await fetch("http://localhost:5001/glacier", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        region,
+        temperature: env.temperature,
+        snow: env.precipitation,
+        elevation: env.elevation,
+        humidity: env.humidity,
+        year: env.year,
+      }),
+    });
+
+    const data = await res.json();
+    console.log("GLACIER RESPONSE:", data);   // 🔥 DEBUG
+
+    setPrediction(data.prediction ?? 0);
   };
 
-  const baselineMelt = useMemo(() => predictMelt(env), [env]);
+  const fetchImpact = async () => {
+    const res = await fetch("http://localhost:5001/glacier-impact", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        region,
+        temperature: env.temperature,
+        snow: env.precipitation,
+        elevation: env.elevation,
+        humidity: env.humidity,
+        year: env.year,
+        cars: habits.carlessDays,
+        trees: habits.treesPlanted,
+      }),
+    });
+
+    const data = await res.json();
+    console.log("IMPACT RESPONSE:", data);   // 🔥 DEBUG
+
+    setNewPrediction(data.new_prediction ?? 0);
+  };
+
+  // =========================
+  // AUTO UPDATE
+  // =========================
+  useEffect(() => {
+    fetchPrediction();
+  }, [env, region]);
+
+  useEffect(() => {
+    fetchImpact();
+  }, [env, habits, region]);
+
+  // =========================
+  // CALCULATIONS
+  // =========================
+  const baselineMelt = prediction;
+  const newMelt = newPrediction || baselineMelt;
 
   const co2Reduction =
     habits.carlessDays * 4.6 +
@@ -40,10 +99,6 @@ export function GlacierDashboard() {
     habits.treesPlanted * 21;
 
   const tempChange = -(co2Reduction / 5000);
-
-  const adjustedEnv = { ...env, temperature: env.temperature + tempChange };
-
-  const newMelt = useMemo(() => predictMelt(adjustedEnv), [adjustedEnv]);
 
   const improvementPct =
     baselineMelt > 0
@@ -66,19 +121,28 @@ export function GlacierDashboard() {
   ];
 
   return (
-    <div
-      className="min-h-screen bg-cover bg-center bg-no-repeat relative"
+    <div className="min-h-screen bg-cover bg-center bg-no-repeat relative"
       style={{
         backgroundImage: `url(${new URL('../assets/bg-glacier.jpg', import.meta.url).href})`,
       }}
     >
-      {/* LIGHT OVERLAY (image clear rahegi) */}
       <div className="absolute inset-0 bg-black/20"></div>
 
-      {/* CONTENT */}
       <div className="relative z-10 space-y-6 p-6">
 
         <Header />
+
+        <div className="flex justify-end">
+          <select
+            value={region}
+            onChange={(e) => setRegion(e.target.value)}
+            className="px-3 py-2 rounded-lg bg-background border border-border"
+          >
+            <option value="ALA">ALA</option>
+            <option value="ACS">ACS</option>
+            <option value="ACN">ACN</option>
+          </select>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
