@@ -35,7 +35,7 @@ export function SatelliteMap({ setSelectedRegion }: SatelliteMapProps) {
   }
 
   function sendToBackend(lat: number, lon: number) {
-    fetch("http://127.0.0.1:5001/predict", {
+    fetch("https://web-production-0f7af.up.railway.app/predict", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
