@@ -1,73 +1,119 @@
-# Welcome to your Lovable project
+# Earth Guardian App
 
-## Project info
+A modern, responsive web application built to help people become guardians of the Earth by encouraging eco-friendly awareness and action.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+**Live demo:** [earth-guardian-app.vercel.app](https://earth-guardian-app.vercel.app)
 
-## How can I edit this code?
+## Features
 
-There are several ways of editing your application.
+- Clean, responsive interface that works on desktop and mobile
+- Multi-page navigation with client-side routing
+- Interactive charts and data visualizations
+- Accessible UI components with light and dark theme support
+- Form handling with input validation
+- Toast notifications for instant user feedback
 
-**Use Lovable**
+## Tech Stack
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+| Category | Technology |
+| --- | --- |
+| Framework | [React 18](https://react.dev/) |
+| Language | [TypeScript](https://www.typescriptlang.org/) |
+| Build Tool | [Vite](https://vitejs.dev/) |
+| Styling | [Tailwind CSS](https://tailwindcss.com/) |
+| UI Components | [shadcn/ui](https://ui.shadcn.com/) with [Radix UI](https://www.radix-ui.com/) |
+| Routing | [React Router](https://reactrouter.com/) |
+| Data Fetching | [TanStack Query](https://tanstack.com/query) |
+| Forms & Validation | [React Hook Form](https://react-hook-form.com/) and [Zod](https://zod.dev/) |
+| Charts | [Recharts](https://recharts.org/) |
+| Icons | [Lucide React](https://lucide.dev/) |
+| Testing | [Vitest](https://vitest.dev/) and React Testing Library |
+| Deployment | [Vercel](https://vercel.com/) |
 
-Changes made via Lovable will be committed automatically to this repo.
+## Project Structure
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```
+earth-guardian-app/
+├── public/              # Static assets
+├── src/                 # Application source code
+├── index.html           # HTML entry point
+├── components.json      # shadcn/ui configuration
+├── tailwind.config.ts   # Tailwind CSS configuration
+├── vite.config.ts       # Vite configuration
+├── vitest.config.ts     # Test configuration
+├── eslint.config.js     # Linting rules
+├── tsconfig.json        # TypeScript configuration
+└── package.json         # Dependencies and scripts
 ```
 
-**Edit a file directly in GitHub**
+## Getting Started
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### Prerequisites
 
-**Use GitHub Codespaces**
+- [Node.js](https://nodejs.org/) 18 or higher
+- npm (comes with Node.js)
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+### Installation
 
-## What technologies are used for this project?
+1. Clone the repository:
 
-This project is built with:
+   ```bash
+   git clone https://github.com/Kaatyayani19/earth-guardian-app.git
+   cd earth-guardian-app
+   ```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+2. Install dependencies:
 
-## How can I deploy this project?
+   ```bash
+   npm install
+   ```
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+3. Start the development server:
 
-## Can I connect a custom domain to my Lovable project?
+   ```bash
+   npm run dev
+   ```
 
-Yes, you can!
+4. Open the local URL shown in your terminal (usually `http://localhost:5173`).
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## Available Scripts
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Starts the development server with hot reload |
+| `npm run build` | Creates an optimized production build |
+| `npm run build:dev` | Creates a development-mode build |
+| `npm run preview` | Previews the production build locally |
+| `npm run lint` | Checks the code with ESLint |
+| `npm test` | Runs the test suite once |
+| `npm run test:watch` | Runs tests in watch mode |
+
+## Deployment
+
+This project is deployed on [Vercel](https://vercel.com/). To deploy your own copy:
+
+1. Push the project to your GitHub account.
+2. Import the repository in Vercel.
+3. Use these settings (Vercel usually detects them automatically):
+   - **Build command:** `npm run build`
+   - **Output directory:** `dist`
+4. Click **Deploy**.
+
+## Contributing
+
+Contributions, issues, and feature requests are welcome.
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/your-feature`)
+3. Commit your changes (`git commit -m "Add your feature"`)
+4. Push to the branch (`git push origin feature/your-feature`)
+5. Open a pull request
+
+## Author
+
+**Kaatyayani**
+GitHub: [@Kaatyayani19](https://github.com/Kaatyayani19)
+
+## License
+
+This project is for educational purposes.
